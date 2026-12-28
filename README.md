@@ -28,7 +28,7 @@
 
 ## 小红书小工具 ZIP
 
-根据[官方容器规范](https://miniapp-sandbox.xiaohongshu.com/minitool/doc)，运行 `npm run build:xhs`，将文件复制到 `dist-xhs/` 并把浏览器下载适配器替换为官方 `xhs.miniTool.saveImageToPhotosAlbum`（客户端9.42+，严格版本检查）。使用官方 minitool-zip-builder 1.11.1 审计目录及最终包。根目录必须是以下5个文件，不能包含额外目录或测试/Node源：
+根据[官方容器规范](https://miniapp-sandbox.xiaohongshu.com/minitool/doc)，运行 `npm run build:xhs`，将文件复制到 `dist-xhs/` 并把浏览器下载适配器替换为官方 `xhs.miniTool.saveImageToPhotosAlbum`（客户端9.42+，严格版本检查）。官方线上安全检查 JS-MEDIA-001 要求相册写入直接位于真实用户点击回调内；构建时将网站下载回调替换为独立 XHS 回调，保留保存前确认、拒绝/取消/未知回执处理。使用官方 minitool-zip-builder 1.11.1 审计目录及最终包。根目录必须是以下5个文件，不能包含额外目录或测试/Node源：
 
 ```text
 index.html
@@ -38,12 +38,12 @@ app.js
 download.js
 ```
 
-`cd dist-xhs && zip -9 ../cat-age-tool-xhs-v1.0.0.zip index.html style.css core.js app.js download.js`。发布时只申请相册照片与视频（照片选择/保存）必需权限，不申请摄像头、麦克风、网络、AI、排行榜等能力。扫码验证前不要声称官方相册已实际保存。小红书版本无需外网、没有浏览器下载、WASM或后端接口；没有 SDK 或版本不足时不会假报成功。此任务没有上传小红书或启用任何权限。
+`cd dist-xhs && zip -9 ../cat-age-tool-xhs-v1.0.0.zip index.html style.css core.js app.js download.js`。发布时只申请相册照片与视频（照片选择/保存）必需权限，不申请摄像头、麦克风、网络、AI、排行榜等能力。扫码验证前不要声称官方相册已实际保存。小红书版本无需外网、没有浏览器下载、WASM或后端接口；没有 SDK 或版本不足时不会假报成功。2026-12-28 独立小红书预览已通过官方线上安全检查，已授权相册照片与视频（其余权限关闭），未提交审核或发布。该修正后的产物与已部署预览的五个文件内容逐一核对一致，详见 `scripts/xhs-preview-manifest.json`。
 
 ## 测试
 
 `npm test`（Node.js，无第三方依赖）：28 个独立测试覆盖1个月、1/2/10/25岁等年龄边界、分期、5组热量系数、幼猫限制、非法输入、日期无效/未来/闰年/月末/本地时区与倒计时。
 
-可选端到端回归 `python3 tests/ui.py`：使用已有 Python Playwright、Pillow 与本地 Chrome；脚本路径在 Mac 上，其他平台可调整。虚构猫图，不使用私人照片。320/375/430px，真实PNG下载（解码900×1200）、即时更新、无外部请求、错误图/超大图拒绝、照片移除；XHS适配器官方签名 mock 成功/拒绝/无SDK各1套。6套浏览器场景通过。官方1.11.1目录与ZIP审核均通过（5文件、0警告）。普通浏览器模拟并不能代替小红书正式模拟器、iOS及Android真机扫码，后者待实际部署。由于未启用 GitHub Pages，网站发布URL也未实测。
+可选端到端回归 `python3 tests/ui.py`：使用已有 Python Playwright、Pillow 与本地 Chrome；脚本路径在 Mac 上，其他平台可调整。虚构猫图，不使用私人照片。320/375/430px，真实PNG下载（解码900×1200）、即时更新、无外部请求、错误图/超大图拒绝、照片移除；XHS适配器官方签名 mock 成功/拒绝/取消/无SDK各1套。7套浏览器场景通过。官方1.11.1目录与ZIP审核均通过（5文件、0警告）。线上部署修正包已通过安全检查；官方桌面模拟器已验证实时猫龄/热量、虚构图片导入及删除、相册保存前主动确认及取消，不写入真实相册。小红书 iOS/Android 真机扫码及实际相册写入仍待用户核验。由于未启用 GitHub Pages，网站发布URL也未实测。
 
 年龄换算与喂食量为估算，不替代兽医建议。

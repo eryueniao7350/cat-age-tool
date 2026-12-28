@@ -6,8 +6,8 @@ p=Path(__file__).resolve().parent.parent;out=p/'test-output';out.mkdir(exist_ok=
 chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';errs=[]
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=chrome,headless=True,args=['--disable-gpu','--no-sandbox','--disable-background-networking','--disable-default-apps','--disable-component-update','--no-first-run','--disable-sync'])
- def init(w,folder='',mock=None):
-  c=b.new_context(viewport={'width':w,'height':850},accept_downloads=True);page=c.new_page();page.on('pageerror',lambda e:errs.append(str(e)));page.on('dialog',lambda d:d.accept());req=[];page.on('request',lambda r:req.append(r.url));
+ def init(w,folder='',mock=None,cancel=False):
+  c=b.new_context(viewport={'width':w,'height':850},accept_downloads=True);page=c.new_page();page.on('pageerror',lambda e:errs.append(str(e)));page.on('dialog',lambda d:d.dismiss() if cancel else d.accept());req=[];page.on('request',lambda r:req.append(r.url));
   if mock: c.add_init_script(mock)
   page.goto((p/folder/'index.html').as_uri());return c,page,req
  for w in [320,375,430]:
@@ -17,4 +17,5 @@ with sync_playwright() as pw:
  mock="window.saved=[];window.xhs={launchOptions:{miniToolEnv:{buildVersion:9420001}},miniTool:{saveImageToPhotosAlbum:async o=>{saved.push(o.filePath);return {errMsg:'saveImageToPhotosAlbum:ok'}}}};"
  c,g,req=init(375,'dist-xhs',mock);g.wait_for_function("!document.querySelector('#save').disabled");g.locator('#save').click();g.wait_for_function('saved.length===1');raw=g.evaluate('saved[0]');assert Image.open(io.BytesIO(base64.b64decode(raw.split(',')[1]))).size==(900,1200);assert '平台已确认' in g.locator('#saveStatus').inner_text();c.close();print('PASS XHS official adapter mock successful PNG (not actual device)')
  c,g,req=init(375,'dist-xhs',mock.replace("return {errMsg:'saveImageToPhotosAlbum:ok'}","throw Error('denied')"));g.wait_for_function("!document.querySelector('#save').disabled");g.locator('#save').click();g.wait_for_function("document.querySelector('#saveStatus').textContent.includes('未确认')");c.close();print('PASS XHS mock denial')
+ c,g,req=init(375,'dist-xhs',mock,cancel=True);g.wait_for_function("!document.querySelector('#save').disabled");g.locator('#save').click();g.wait_for_function("document.querySelector('#saveStatus').textContent.includes('已取消')");assert g.evaluate('saved.length')==0;c.close();print('PASS XHS cancellation: no album call')
  c,g,req=init(375,'dist-xhs');assert g.locator('#save').is_disabled();assert '不支持' in g.locator('#saveStatus').inner_text();c.close();print('PASS no XHS SDK no false success');b.close();assert not errs,errs
