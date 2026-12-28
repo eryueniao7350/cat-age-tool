@@ -1,0 +1,2 @@
+(function(){'use strict';// GitHub Pages adapter. The XHS packer replaces this file with its official album adapter.
+window.CatExport={available:function(){return Promise.resolve(true)},label:'下载 PNG 晒图卡',save:function(data){var a=document.createElement('a');a.href=data;a.download='cat-age-card.png';document.body.appendChild(a);a.click();a.remove();return Promise.resolve('已请求浏览器下载，请检查下载列表。')}}})();
