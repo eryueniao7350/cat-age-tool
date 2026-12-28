@@ -1,0 +1,11 @@
+{
+  "previewZipSha256": "1b9c87e2e5cf6f08ca999221036216cfb7a07ce56e42edaf999e4b3bd0ab8ad0",
+  "note": "File contents of the deployed 2026-12-28 preview, checked against the build. ZIP metadata may change.",
+  "files": {
+    "index.html": "cd7a502cc615c69e1d92635b9ff10b6d78fa9be92bc0a8ceaa76720fca76b5eb",
+    "style.css": "8d090bc0564a2227780853d559c42c257f08c63bd2d051cf92f6e89abedfd1a6",
+    "core.js": "051d2c663cac40a61c015a9344799e66f9bf3c3aea8a96965a0c75c43b3ac65f",
+    "app.js": "58dbd860c15c3bf686d4a82a875ca16c657ed67b0db3eb08541591c505620347",
+    "download.js": "41af86a12e578ceb67d5510ca8b1de5ced3d3c70ce09e93780d949a6fdd25a67"
+  }
+}

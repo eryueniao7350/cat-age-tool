@@ -1,0 +1,1 @@
+{"name":"cat-age-tool","version":"1.1.0","private":true,"scripts":{"test":"node tests/core.test.js && node tests/health.test.js","build:xhs":"node scripts/build-xhs.js"}}
