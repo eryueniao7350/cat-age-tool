@@ -4,10 +4,11 @@ const path = require('path');
 const root = path.resolve(__dirname, '..');
 const target = path.join(root, 'dist-xhs');
 fs.mkdirSync(target, { recursive: true });
-for (const f of ['index.html', 'style.css', 'core.js']) {
+for (const f of ['index.html', 'style.css', 'core.js', 'health-core.js', 'health.js']) {
   fs.copyFileSync(path.join(root, f), path.join(target, f));
 }
 fs.copyFileSync(path.join(__dirname, 'download-xhs.js'), path.join(target, 'download.js'));
+fs.copyFileSync(path.join(__dirname, 'storage-xhs.js'), path.join(target, 'storage.js'));
 // XHS's JS-MEDIA-001 requires the actual privileged album call in a real click callback.
 // Keep separate handlers to avoid browser download calls in the XHS artifact. Fail closed if the
 // common source changes; never emit an artifact with an unverified or duplicated save handler.

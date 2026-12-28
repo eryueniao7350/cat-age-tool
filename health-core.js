@@ -1,0 +1,15 @@
+(function(root){'use strict';
+function empty(){return {version:1,vaccines:[],medicines:[]}}
+function str(v,max,required){if(typeof v!=='string'||v.length>max||(required&&!v.trim()))throw Error('请检查文本长度及必填项');return v.trim()}
+function date(v,required){if(v===''&&!required)return '';if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))throw Error('请输入有效日期');var p=v.split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1,p[2]));if(p[0]<1900||p[0]>2200||d.getUTCFullYear()!==p[0]||d.getUTCMonth()!==p[1]-1||d.getUTCDate()!==p[2])throw Error('日期无效');return v}
+function time(v){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v))throw Error('请输入有效给药时间');return v}
+function id(v){return str(v,50,true)}
+function vaccine(r,today){var name=str(r.name,40,true),status=r.status;if(['yes','no','unknown'].indexOf(status)<0)throw Error('请选择接种状态');var actual=date(r.actual,false),next=date(r.next,false);if(status!=='yes'&&actual)throw Error('未接种或不清楚时不能填写已接种日期');if(actual&&actual>today)throw Error('接种日期不能晚于今天');if(actual&&next&&next<actual)throw Error('下次日期早于接种日期，请核对兽医记录');return {id:id(r.id),name:name,status:status,actual:actual,next:next}}
+function med(r,today){var m={id:id(r.id),name:str(r.name,70,true),form:str(r.form,80,true),dose:str(r.dose,160,true),frequency:str(r.frequency,120,true),start:date(r.start,false),end:date(r.end,false),logs:[]};if(m.start&&m.end&&m.start>m.end)throw Error('结束日期不能早于开始日期');if(!Array.isArray(r.logs)||r.logs.length>200)throw Error('每项最多200条给药记录');var seen={};r.logs.forEach(function(l){var v=log(l,today);if(seen[v.date+' '+v.time])throw Error('同一日期时间有重复记录，请先编辑原记录');seen[v.date+' '+v.time]=true;m.logs.push(v)});return m}
+function log(r,today){var d=date(r.date,true),t=time(r.time);if(d>today)throw Error('记录日期不能晚于今天');if(['given','not'].indexOf(r.status)<0)throw Error('请选择给药状态');return {date:d,time:t,status:r.status}}
+function check(s,today){if(!s||s.version!==1||!Array.isArray(s.vaccines)||!Array.isArray(s.medicines)||s.vaccines.length>50||s.medicines.length>30)throw Error('档案格式或数量无效');var out=empty(),ids={};s.vaccines.forEach(function(r){var v=vaccine(r,today);if(ids[v.id])throw Error('档案ID重复');ids[v.id]=true;out.vaccines.push(v)});s.medicines.forEach(function(r){var m=med(r,today);if(ids[m.id])throw Error('档案ID重复');ids[m.id]=true;out.medicines.push(m)});return out}
+function plan(next,today){if(!next)return '未记录下次计划';if(next<today)return '已超过自填计划日期，请向兽医核实';if(next===today)return '自填计划为今天，请向兽医核实';return '自填计划尚未到期，不代表接种结论'}
+function upsert(list,r,limit){var i=list.findIndex(function(x){return x.id===r.id});if(i>=0)list.splice(i,1,r);else{if(list.length>=limit)throw Error('已达到记录数量上限');list.push(r)}}
+function remove(list,id){var i=list.findIndex(function(x){return x.id===id});if(i>=0)list.splice(i,1)}
+function parse(raw,today){if(raw===null||raw==='')return empty();if(typeof raw!=='string')throw Error('档案格式异常');return check(JSON.parse(raw),today)}
+var api={empty:empty,date:date,vaccine:vaccine,med:med,log:log,check:check,plan:plan,upsert:upsert,remove:remove,parse:parse};if(typeof module!=='undefined')module.exports=api;else root.HealthCore=api})(this);
